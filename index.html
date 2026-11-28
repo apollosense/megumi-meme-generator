@@ -181,6 +181,41 @@ main{width:100%}
 .wall-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .wall-status{font-size:13px;color:var(--muted)}
 .wall-done{margin:0;font-weight:700;color:var(--ink)}
+.wall-notify{margin:10px 0 0;color:var(--ink)}
+.flags{display:inline-flex;gap:6px;vertical-align:middle;margin-left:6px}
+.flag{height:.8em;width:auto;border-radius:2px;box-shadow:0 0 0 1px #0002}
+.bug-open{font:inherit;font-size:13px;font-weight:700;background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;margin-bottom:8px}
+.bug-open:hover{border-color:var(--accent)}
+.bug-dlg{position:fixed;inset:0;z-index:70;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+.bug-dlg[hidden]{display:none}
+.bug-box{position:relative;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(480px,100%)}
+.bug-box h2{margin:0 0 12px}
+.bug-box label{display:block;font-weight:700;margin-bottom:12px}
+.bug-box small{font-weight:500;color:var(--muted)}
+.bug-box textarea,.bug-box input{display:block;width:100%;margin-top:6px;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--bg));color:var(--ink)}
+.bug-x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:26px;color:var(--muted);cursor:pointer}
+.bug-msg{margin:10px 0 0;font-weight:700}
+.bug-dim{color:var(--muted)}
+#bugTickets{max-height:60vh;overflow-y:auto;display:grid;gap:10px}
+.bug-ticket{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.bug-ticket p{margin:6px 0 0;overflow-wrap:anywhere}
+.bug-ticket-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bug-status{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid currentColor}
+.s-open{color:#d98a00}.s-looking{color:#2f7cf6}.s-fixed{color:#16a34a}.s-wontfix,.s-duplicate{color:var(--muted)}
+.bug-reply{margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+.wall-ping + .wall-ping{bottom:90px}
+.wall-notify button{font:inherit;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink,#fff);cursor:pointer}
+.wall-notify button.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-weight:500;padding:6px 4px}
+.wall-ping{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:2px solid var(--accent);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0006}
+.wall-ping[hidden]{display:none}
+.wall-ping b{display:block}
+.wall-ping span{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.wall-ping button{font:inherit;font-weight:700;border-radius:8px;cursor:pointer;padding:7px 12px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink,#fff);white-space:nowrap}
+.wall-ping #wallPingX{background:none;border:0;color:var(--muted);font-size:22px;padding:2px 6px}
+.wall-mine{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.wall-flash{animation:wallflash 1.6s ease 2}
+@keyframes wallflash{50%{background:color-mix(in srgb,var(--accent) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.wall-flash{animation:none}}
 .notice-video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;margin:4px 0 12px}
 .inv-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;background:#169AF5;color:#FAE800;font-weight:800;text-decoration:none;border:2px solid #FAE800;letter-spacing:.02em}
 .inv-btn:hover{filter:brightness(1.1)}
@@ -214,6 +249,11 @@ main{width:100%}
 </style>
 </head>
 <body>
+<div class="wall-ping" id="wallPing" role="status" hidden>
+  <div><b>apollo replied to your message!</b><span id="wallPingText"></span></div>
+  <button type="button" id="wallPingGo">See it</button>
+  <button type="button" id="wallPingX" aria-label="Close">&times;</button>
+</div>
 <div class="notice" id="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
   <div class="notice-box">
     <button type="button" class="notice-x" id="noticeX" aria-label="Close">&#10005;</button>
@@ -247,7 +287,7 @@ main{width:100%}
 <main>
   <header>
     <div class="top">
-      <h1>Megumi text generator</h1>
+      <h1>Megumi text generator <span class="flags"><svg class="flag" viewBox="0 0 30 15" role="img" aria-label="Palestine flag"><rect width="30" height="5" fill="#000"/><rect y="5" width="30" height="5" fill="#fff"/><rect y="10" width="30" height="5" fill="#007a3d"/><path d="M0 0L11 7.5L0 15Z" fill="#ce1126"/></svg><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Türkiye flag"><rect width="30" height="20" fill="#e30a17"/><circle cx="11.25" cy="10" r="5" fill="#fff"/><circle cx="12.5" cy="10" r="4" fill="#e30a17"/><path fill="#fff" d="M16.95 10l3.75-1.22-2.32 3.19v-3.94l2.32 3.19z"/></svg></span></h1>
       <div class="links">
         <a class="xbtn ghbig" href="https://github.com/apollosense" target="_blank" rel="noopener noreferrer">
           <span class="rbadge gbadge" aria-hidden="true">g</span>
@@ -396,14 +436,17 @@ main{width:100%}
       </div>
     </form>
     <p class="wall-done" id="wallDone" hidden>Thanks, you've posted your message. You can only post once.</p>
+    <p class="wall-notify" id="wallNotify" hidden><span id="wallNotifyMsg">Want a notification when apollo answers? It works even when the site is closed.</span> <span id="wallNotifyBtns"><button type="button" id="wallNotifyYes">Yes, notify me</button> <button type="button" id="wallNotifyNo" class="link">no thanks</button></span></p>
     <ul class="wall-list" id="wallList" aria-live="polite"></ul>
   </div>
 </section>
 
 <section class="about news" aria-labelledby="newsTitle">
   <div>
-    <h2 id="newsTitle">What's new <small>last updated 10 Nov 2026</small></h2>
+    <h2 id="newsTitle">What's new <small>last updated 29 Nov 2026</small></h2>
     <ul class="news-list">
+      <li><b>29 Nov</b> report a bug! every report becomes a ticket, check its status and apollo's answer under "My tickets"</li>
+      <li><b>29 Nov</b> chrome notifications when apollo answers your wall message, even with the site closed</li>
       <li><b>10 Nov</b> the word filter is gone, say whatever you want</li>
       <li><b>10 Nov</b> fixed arabic and other right-to-left text getting its words swapped in the Todo caption style</li>
       <li><b>8 Nov</b> new template: Higuruma "oh my god..." (asked for by the community)</li>
@@ -437,11 +480,40 @@ main{width:100%}
   </div>
 </section>
 
-<footer class="mark">made by apollosense<br><small class="vibe">i vibecoded this btw. im still learning</small></footer>
+<footer class="mark"><button type="button" class="bug-open" id="bugOpen">🐞 Report a bug</button> <button type="button" class="bug-open" id="bugMine" hidden>My tickets</button><br>made by apollosense<br><small class="vibe">i vibecoded this btw. im still learning</small></footer>
 
 <script src="titlecard.js"></script>
 <script src="halloween.js"></script>
 <script src="app.js"></script>
+<div class="bug-dlg" id="bugDlg" hidden>
+  <div class="bug-box" role="dialog" aria-modal="true" aria-labelledby="bugTitle">
+    <button type="button" class="bug-x" id="bugClose" aria-label="Close">&times;</button>
+    <h2 id="bugTitle">Report a bug</h2>
+    <form id="bugForm" novalidate>
+      <label>What went wrong? <small id="bugCount">0 / 1000</small>
+        <textarea id="bugWhat" rows="4" maxlength="1000" placeholder="like: the text goes off the picture on the Sukuna template"></textarea>
+      </label>
+      <label>Your name or Discord <small>(optional, so apollo can ask you about it)</small>
+        <input type="text" id="bugContact" maxlength="100">
+      </label>
+      <button type="submit" class="primary" id="bugSend">Send report</button>
+    </form>
+    <p class="bug-msg" id="bugMsg" role="status"></p>
+  </div>
+</div>
+<div class="bug-dlg" id="bugMineDlg" hidden>
+  <div class="bug-box" role="dialog" aria-modal="true" aria-labelledby="bugMineTitle">
+    <button type="button" class="bug-x" id="bugMineClose" aria-label="Close">&times;</button>
+    <h2 id="bugMineTitle">My tickets</h2>
+    <div id="bugTickets"></div>
+  </div>
+</div>
+<div class="wall-ping" id="bugPing" role="status" hidden>
+  <div><b>Your bug ticket was updated</b><span id="bugPingText"></span></div>
+  <button type="button" id="bugPingGo">See it</button>
+  <button type="button" id="bugPingX" aria-label="Close">&times;</button>
+</div>
 <script src="wall.js"></script>
+<script src="bugs.js"></script>
 </body>
 </html>
