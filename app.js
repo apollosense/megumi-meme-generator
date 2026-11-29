@@ -116,6 +116,16 @@
       text:{ mode:'plain', grow:'middle', size:5, lead:1.25, font:'manga',
              c1:'#000000', small:false, upper:true,
              slots:[ { x:.82, y:.395, w:.2, h:.3, sample:'DOMAIN\nEXPANSION:\nINFINITE JOLLY', hint:'Goes in the speech bubble.' } ] } }
+    ,{ id:'triple-domain', src:'templ/triple-domain.jpg', label:'Triple domain', tags:'domain expansion triple domain clash yuta hana kurusu jjk jujutsu kaisen culling game manga three bubbles',
+      text:{ mode:'plain', grow:'middle', size:3.3, lead:1.25, font:'manga',
+             c1:'#000000', small:false, upper:true,
+             slots:[ { x:.317, y:.33, w:.12, h:.16, sample:'DOMAIN\nEXPANSION\n!!!', hint:'Goes in the left bubble.' },
+                     { x:.903, y:.235, w:.11, h:.11, sample:'DOMAIN\nEXPANSION!', hint:'Goes in the top right bubble.' },
+                     { x:.663, y:.62, w:.13, h:.13, sample:'DOMAIN\nEXPANSION.', hint:'Goes in the middle bubble.' } ] } }
+    ,{ id:'yuta-just-this-once', src:'templ/yuta-just-this-once.jpg', label:'Just this once', tags:'yuta okkotsu just this once jjk jujutsu kaisen manga speech bubble finger',
+      text:{ mode:'plain', grow:'middle', size:6.5, lead:1.25, font:'manga',
+             c1:'#000000', small:false, upper:true,
+             slots:[ { x:.828, y:.43, w:.24, h:.4, sample:'JUST\nTHIS\nONCE.', hint:'Goes in the speech bubble.' } ] } }
   ].filter(function(t){ return !t.xmas || XMAS; });
   function slotsOf(tpl){
     var t = (tpl && tpl.text) || {};

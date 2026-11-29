@@ -14,6 +14,8 @@
   var $ = function(id){ return document.getElementById(id); };
   var form = $('wallForm'), list = $('wallList'), status = $('wallStatus');
   if(!form) return;
+  // apollo's reply pictures/gifs only ever come from this storage folder
+  var MEDIA = SUPABASE_URL + '/storage/v1/object/public/wall-media/';
   var POSTED = 'megumiWallPosted', MINE = 'megumiWallMine', SEEN = 'megumiWallSeenReply';
 
   function api(path, opts){
@@ -43,11 +45,14 @@
       meta.appendChild(document.createTextNode(' · ' + when(r.created_at)));
       li.appendChild(meta);
       li.appendChild(el('p', 'wall-body', r.body));
-      if(r.reply && r.reply.trim()){
+      var media = r.reply_media && r.reply_media.indexOf(MEDIA) === 0 ? r.reply_media : null;
+      if((r.reply && r.reply.trim()) || media){
         var rep = el('div', 'wall-reply');
         var rm = el('div', 'wall-meta'); rm.appendChild(el('b', null, 'apollo replied'));
         if(r.replied_at) rm.appendChild(document.createTextNode(' · ' + when(r.replied_at)));
-        rep.appendChild(rm); rep.appendChild(el('p', 'wall-body', r.reply));
+        rep.appendChild(rm);
+        if(r.reply && r.reply.trim()) rep.appendChild(el('p', 'wall-body', r.reply));
+        if(media){ var im = el('img', 'wall-media'); im.src = media; im.alt = 'apollo\'s reply picture'; im.loading = 'lazy'; rep.appendChild(im); }
         li.appendChild(rep);
       }
       list.appendChild(li);
@@ -55,7 +60,7 @@
   }
 
   function load(){
-    return api('messages?select=id,created_at,name,body,reply,replied_at&order=created_at.desc&limit=200')
+    return api('messages?select=id,created_at,name,body,reply,replied_at,reply_media&order=created_at.desc&limit=200')
       .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(rows){ render(rows); checkReply(); })
       .catch(function(){ list.innerHTML = ''; list.appendChild(el('li', 'wall-empty', 'The wall could not be loaded right now. Try again later.')); });
