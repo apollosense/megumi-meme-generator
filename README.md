@@ -53,3 +53,7 @@ I also used it to help split the original single file into `index.html` and `app
 ## Credits
 
 Made by apollosense. All rights reserved, please don't copy or redistribute.
+
+## License
+
+© 2026 apollosense, all rights reserved for the site and its code. The characters and shows belong to their owners, see LICENSE.
