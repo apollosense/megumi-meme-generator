@@ -447,12 +447,36 @@
   };
 
   var hatImg = null;
-  if(XMAS){ hatImg = new Image(); hatImg.onload = function(){ schedule(); }; hatImg.src = 'templ/santa-hat.png'; }
+  var xmasHatOn = true;
+
+  function syncHatButton(){
+    var btn = $('btnXmasHat');
+    if(!btn) return;
+    btn.hidden = !XMAS;
+    btn.setAttribute('aria-pressed', String(xmasHatOn));
+    btn.textContent = xmasHatOn ? 'Santa hat: ON' : 'Santa hat: OFF';
+  }
+
+  if(XMAS){
+    hatImg = new Image();
+    hatImg.onload = function(){ schedule(); };
+    hatImg.src = 'templ/santa-hat.png';
+  }
+  syncHatButton();
+
+  var hatBtn = $('btnXmasHat');
+  if(hatBtn){
+    hatBtn.addEventListener('click', function(){
+      xmasHatOn = !xmasHatOn;
+      syncHatButton();
+      schedule();
+    });
+  }
+
   // the hat picture: fur band middle at (190,190), tilted 33deg, 285px long
   function drawHats(ctx, W, H){
-    if(!XMAS || !hatImg || !hatImg.complete || !hatImg.naturalWidth || !currentTemplate) return;
+    if(!XMAS || !xmasHatOn || !hatImg || !hatImg.complete || !hatImg.naturalWidth || !currentTemplate) return;
     var list = HATS[currentTemplate.id]; if(!list) return;
-    var k = hatImg.naturalWidth/360;
     list.forEach(function(h){
       var s = h[2]*W/285;
       ctx.save();
